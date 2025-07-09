@@ -62,6 +62,25 @@ build-macos:
       - target/$TARGET/release/mortgage-calculator
     expire_in: 1 week
 
+build-documentation:
+  extends: .rust-template
+  stage: build
+  variables:
+    GIT_SUBMODULE_STRATEGY: recursive
+  pages: true
+  script:
+    - cargo doc --no-deps
+    - mv target/doc public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+  environment:
+    name: documentation
+    url: $CI_PAGES_URL
+  allow_failure: true
+
 test:unit:
   extends: .rust-template
   stage: test
@@ -110,8 +129,6 @@ package:docker:
     - docker tag ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG} ${DOCKER_IMAGE_NAME}:latest
     - docker push ${DOCKER_IMAGE_NAME}:${DOCKER_IMAGE_TAG}
     - docker push ${DOCKER_IMAGE_NAME}:latest
-  needs:
-    - build
 
 package:crate:
   extends: .rust-template

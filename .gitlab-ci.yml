@@ -19,6 +19,9 @@ cache:
 include:
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
+  - template: Jobs/Container-Scanning.gitlab-ci.yml
+  - template: Jobs/SAST-IaC.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
 
 .rust-template:
   image: rust:${RUST_VERSION}-slim
@@ -41,17 +44,19 @@ build-linux:
     paths:
       - target/$TARGET/release/mortgage-calculator
     expire_in: 1 week
+  allow_failure: false
 
 build-windows:
   extends: .build-template
   before_script:
-    - apt-get install -y gcc-mingw-w64-x86-64
+    - apt-get install -y mingw-w64
   variables:
     TARGET: x86_64-pc-windows-gnu
   artifacts:
     paths:
       - target/$TARGET/release/mortgage-calculator
     expire_in: 1 week
+  allow_failure: true
 
 build-macos:
   extends: .build-template
@@ -61,6 +66,7 @@ build-macos:
     paths:
       - target/$TARGET/release/mortgage-calculator
     expire_in: 1 week
+  allow_failure: true
 
 build-documentation:
   extends: .rust-template

@@ -12,4 +12,4 @@ serde = { version = "1.0", features = ["derive"] }   # for serialization
 rfd = "0.12.0"                                       # native file dialogs
 chrono = "0.4.31"                                    # date handling
 clap = { version = "4.4.11", features = ["derive"] } # CLI argument parsing
-colored = "2.0.4"                                    # Terminal colors                             # date handling
+colored = "2.0.4"                                    # Terminal colors

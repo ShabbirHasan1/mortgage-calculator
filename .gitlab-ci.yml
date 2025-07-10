@@ -8,6 +8,7 @@ stages:
 variables:
   RUST_VERSION: "1.86"
   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
+  CARGO_INCREMENTAL: 0
   DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG
   DOCKER_IMAGE_TAG: $CI_COMMIT_SHA
   DS_MAX_DEPTH: -1
@@ -141,7 +142,7 @@ package:crate:
   extends: .rust-template
   stage: package
   before_script:
-    - apt-get update && apt-get install -y curl pkg-config
+    - apt-get update && apt-get install -y curl pkg-config libglib2.0-dev
     - cargo install cargo-get
     - export CRATE_NAME=$(cargo get package.name)
     - export CRATE_VERSION=$(cargo get package.version)
@@ -159,9 +160,8 @@ package:crate:
       "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/crate/${CRATE_VERSION}/metadata.json"
   artifacts:
     paths:
-      - target/package
+      - target/package/
     expire_in: 1 week
-  cache: []
 
 package:tar:
   image: alpine/curl:8.12.1

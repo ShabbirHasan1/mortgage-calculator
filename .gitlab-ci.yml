@@ -142,7 +142,7 @@ package:crate:
   extends: .rust-template
   stage: package
   before_script:
-    - apt-get update && apt-get install -y curl pkg-config libglib2.0-dev
+    - apt-get update && apt-get install -y curl pkg-config libglib2.0-dev libatk1.0-dev
     - cargo install cargo-get
     - export CRATE_NAME=$(cargo get package.name)
     - export CRATE_VERSION=$(cargo get package.version)

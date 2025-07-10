@@ -148,7 +148,7 @@ package:crate:
     - export CRATE_VERSION=$(cargo get package.version)
     - export CRATE_FILE=${CRATE_NAME}-${CRATE_VERSION}.crate
   script:
-    - cargo package --allow-dirty --verbose
+    - cargo package --allow-dirty --no-default-features --verbose
     - cargo metadata --format-version 1 > metadata.json
     - |
       curl -v --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \

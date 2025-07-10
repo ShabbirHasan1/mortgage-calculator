@@ -147,14 +147,14 @@ package:crate:
     - export CRATE_VERSION=$(cargo get package.version)
     - export CRATE_FILE=${CRATE_NAME}-${CRATE_VERSION}.crate
   script:
-    - cargo package --verbose
+    - cargo package --allow-dirty --verbose
     - cargo metadata --format-version 1 > metadata.json
     - |
-      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+      curl -v --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file target/package/${CRATE_FILE} \
       "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/crate/${CRATE_VERSION}/${CRATE_FILE}"
     - |
-      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+      curl -v --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file metadata.json \
       "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/crate/${CRATE_VERSION}/metadata.json"
   artifacts:
@@ -170,9 +170,8 @@ package:tar:
     PACKAGE_NAME: mortgage-calculator.tar.gz
   script:
     - tar -czvf $PACKAGE_NAME target/x86_64-unknown-linux-gnu/release/mortgage-calculator
-    - ls
     - |
-      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+      curl -v --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file $PACKAGE_NAME \
       "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/tar/$CI_COMMIT_TAG/$PACKAGE_NAME"
   artifacts:

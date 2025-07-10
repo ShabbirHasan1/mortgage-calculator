@@ -152,36 +152,33 @@ package:crate:
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file target/package/${CRATE_FILE} \
-      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CRATE_NAME}/${CRATE_VERSION}/${CRATE_FILE}"
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/crate/${CRATE_VERSION}/${CRATE_FILE}"
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file metadata.json \
-      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CRATE_NAME}/${CRATE_VERSION}/metadata.json"
+      "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/crate/${CRATE_VERSION}/metadata.json"
   artifacts:
     paths:
       - target/package
     expire_in: 1 week
+  cache: []
 
 package:tar:
   image: alpine/curl:8.12.1
   stage: package
   variables:
-    PACKAGE_NAME: mortgage-calculator-$CI_COMMIT_SHORT_SHA.tar.gz
+    PACKAGE_NAME: mortgage-calculator.tar.gz
   script:
-    - mkdir -p target/package/mortgage-calculator
-    - cp target/x86_64-unknown-linux-gnu/release/mortgage-calculator target/package/mortgage-calculator/
-    - cp README.md target/package/mortgage-calculator/
-    - cd target/package
-    - tar -czvf $PACKAGE_NAME mortgage-calculator
+    - tar -czvf $PACKAGE_NAME target/x86_64-unknown-linux-gnu/release/mortgage-calculator
     - ls
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file $PACKAGE_NAME \
-      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/mortgage-calculator-tar/$CI_COMMIT_TAG/$PACKAGE_NAME"
+      "$CI_API_V4_URL/projects/$CI_PROJECT_ID/packages/generic/tar/$CI_COMMIT_TAG/$PACKAGE_NAME"
   artifacts:
     paths:
       - target/x86_64-unknown-linux-gnu/release/mortgage-calculator
-      - target/package/mortgage-calculator-*.tar.gz
+      - mortgage-calculator.tar.gz
     expire_in: 1 week
   needs:
     - build-linux
@@ -201,8 +198,9 @@ deploy:kubernetes:
     HELM_HOST: "localhost:44134"
     HELM_DEPLOY_NAME: mortgage-calc-$CI_COMMIT_REF_NAME
     HELM_DEPLOY_NAMESPACE: calc-app
+    KUBE_CONTEXT: $CI_PROJECT_PATH:rust-mortgage-calculator
   script:
-    - helm version
+    - kubectl config use-context $KUBE_CONTEXT
     - helm upgrade --install $HELM_DEPLOY_NAME chart -f chart/values.yaml
       --namespace $HELM_DEPLOY_NAMESPACE
       --create-namespace

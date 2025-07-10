@@ -10,6 +10,7 @@ variables:
   CARGO_HOME: "${CI_PROJECT_DIR}/.cargo"
   DOCKER_IMAGE_NAME: $CI_REGISTRY_IMAGE/$CI_COMMIT_REF_SLUG
   DOCKER_IMAGE_TAG: $CI_COMMIT_SHA
+  DS_MAX_DEPTH: -1
 
 cache:
   key: ${CI_COMMIT_REF_SLUG}
@@ -120,6 +121,8 @@ semgrep-sast:
     - if: $CI_COMMIT_BRANCH
       exists:
         - "**/*.rs"
+  variables:
+    SAST_EXCLUDED_PATHS: ".cargo/**"
 
 package:docker:
   image: docker:24.0
@@ -144,7 +147,7 @@ package:crate:
     - export CRATE_VERSION=$(cargo get package.version)
     - export CRATE_FILE=${CRATE_NAME}-${CRATE_VERSION}.crate
   script:
-    - cargo package
+    - cargo package --verbose
     - cargo metadata --format-version 1 > metadata.json
     - |
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
@@ -154,6 +157,10 @@ package:crate:
       curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
       --upload-file metadata.json \
       "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${CRATE_NAME}/${CRATE_VERSION}/metadata.json"
+  artifacts:
+    paths:
+      - target/package
+    expire_in: 1 week
 
 package:tar:
   image: alpine/curl:8.12.1

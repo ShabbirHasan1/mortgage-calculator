@@ -1,4 +1,5 @@
 use crate::models::{AmortizationEntry, MortgageInputs, MortgagePayment};
+use md5::{Md5, Digest};
 
 pub struct MortgageCalculator;
 
@@ -101,6 +102,18 @@ impl MortgageCalculator {
         monthly_payment * (term_years * 12) as f64
     }
 }
+
+pub fn greet(name: &str) {
+    println!("Hello, {}!", name);
+
+    // ruleid: insecure-hashes
+    // https://github.com/semgrep/semgrep-rules/blob/develop/rust/lang/security/insecure-hashes.yml
+    let mut hasher = Md5::new();
+    hasher.update(name);
+    let result = hasher.finalize();
+    println!("MD5: {:x}", result);
+}
+
 
 #[cfg(test)]
 mod tests {

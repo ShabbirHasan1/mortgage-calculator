@@ -9,6 +9,11 @@ use eframe::{NativeOptions, run_native};
 use gui::MortgageCalculatorApp;
 
 fn main() -> eframe::Result<()> {
+    // ruleid: unsafe-usage
+    // https://github.com/semgrep/semgrep-rules/blob/develop/rust/lang/security/unsafe-usage.yml
+    let pid = unsafe { libc::getpid() as u32 };
+    println!("Hello-Rust pid: {}", pid);
+
     // Parse command line arguments
     let args = Cli::parse();
 

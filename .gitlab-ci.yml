@@ -5,6 +5,10 @@ stages:
   - container-security
   - deploy
 
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push"
+
 variables:
   RUST_VERSION: "1.86"
   CARGO_HOME: "$CI_PROJECT_DIR/.cargo"

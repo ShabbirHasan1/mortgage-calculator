@@ -111,12 +111,12 @@ impl MortgageCalculator {
 pub fn greet(name: &str) {
     println!("Hello, {}!", name);
 
-    // ruleid: insecure-hashes
+    // Using SHA-256 instead of MD5 for cryptographic security
     // https://github.com/semgrep/semgrep-rules/blob/develop/rust/lang/security/insecure-hashes.yml
-    let mut hasher = Md5::new();
+    let mut hasher = sha2::Sha256::new();
     hasher.update(name);
     let result = hasher.finalize();
-    println!("MD5: {:x}", result);
+    println!("SHA-256: {:x}", result);
 }
 
 
@@ -142,3 +142,4 @@ mod tests {
         assert!((payment - (200_000.0 / 360.0)).abs() < 0.01);
     }
 }
+

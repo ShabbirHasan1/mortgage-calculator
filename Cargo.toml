@@ -15,6 +15,6 @@ clap = { version = "4.4.11", features = ["derive"] } # CLI argument parsing
 colored = "2.0.4"                                    # Terminal colors
 
 # Used to show vulnerabilities
-gix-fs = "0.10.1"
+gix-fs = "0.11.0"
 md-5 = "0.10.6"
 libc = "0.2.158"
